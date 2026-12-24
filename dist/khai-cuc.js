@@ -184,7 +184,7 @@ function bridgeGuide(entries,stat){
 }
 // Cai va cap nhat world book tu repo. build-remote.py chen file nay vao script Khai cuc (ban nhe).
 // Ghi theo dung cach SillyTavern nhap world book kem the: convertCharacterBook -> saveWorldInfo -> updateWorldInfoList.
-const DP_BOOK={"repo":"TheZackNova/DPTK","major":1,"min":"1.0.0","cdns":["https://testingcf.jsdelivr.net/gh/","https://cdn.jsdelivr.net/gh/","https://fastly.jsdelivr.net/gh/"],"wait":4000,"channels":["https://testingcf.jsdelivr.net/gh/TheZackNova/DPTK@main/channels.json","https://cdn.jsdelivr.net/gh/TheZackNova/DPTK@main/channels.json","https://fastly.jsdelivr.net/gh/TheZackNova/DPTK@main/channels.json","https://raw.githubusercontent.com/TheZackNova/DPTK/main/channels.json"],"book":"Đấu Phá Thương Khung remake"};
+const DP_BOOK={"repo":"TheZackNova/DPTK","cdns":["https://testingcf.jsdelivr.net/gh/","https://cdn.jsdelivr.net/gh/","https://fastly.jsdelivr.net/gh/"],"book":"Đấu Phá Thương Khung remake"};
 const BOOK_STAMP='Phiên bản worldbook Đấu Phá';
 // cyrb53 tren ma UTF-16: khong dung crypto.subtle vi SillyTavern mo qua http trong mang nha khong co
 function h53(text){
@@ -216,12 +216,12 @@ function planBook(current,next,known){
   for(const e of [...pool.values()].flat())if(!names.has(e.comment)&&original(e))report.removed++;else entries[e.uid]=e;
   return {entries,report};
 }
-async function bookFile(path,ver,check){
+async function bookFile(path,ref,check){
   const errors=[];
   for(const cdn of DP_BOOK.cdns){
     const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),15000);
     try{
-      const r=await fetch(cdn+DP_BOOK.repo+'@'+ver+'/dist/book/'+path,{signal:stop.signal});
+      const r=await fetch(cdn+DP_BOOK.repo+'@'+ref+'/dist/book/'+path,{signal:stop.signal});
       clearTimeout(timer);
       if(!r.ok)throw Error('HTTP '+r.status);
       const bytes=new Uint8Array(await r.arrayBuffer());
@@ -234,9 +234,9 @@ async function bookFile(path,ver,check){
 let bookManifest=null;
 function loadManifest(){
   return bookManifest??=(async()=>{
-    const ver=await W.__DPTK_REMOTE__.version(DP_BOOK);
-    const m=await bookFile('manifest.json',ver,text=>{const x=JSON.parse(text);if(!x.hash||!x.parts?.length||x.parts.reduce((n,p)=>n+p.count,0)!==x.count)throw Error('danh sách worldbook sai');return x;});
-    return {...m,ver};
+    const ref=W.__DPTK_REMOTE__.current.ref;
+    const m=await bookFile('manifest.json',ref,text=>{const x=JSON.parse(text);if(!x.hash||!x.parts?.length||x.parts.reduce((n,p)=>n+p.count,0)!==x.count)throw Error('danh sách worldbook sai');return x;});
+    return {...m,ref};
   })().catch(e=>{bookManifest=null;throw e;});
 }
 function bookApi(){
@@ -269,7 +269,7 @@ async function installBook(say){
     const c=bookApi(),m=await loadManifest(),list=[];
     for(const [i,p] of m.parts.entries()){
       say('Đang tải phần '+(i+1)+'/'+m.parts.length+'…');
-      list.push(...await bookFile(p.file,m.ver,text=>{if(h53(text)!==p.h53)throw Error(p.file+' tải về không đủ');return JSON.parse(text);}));
+      list.push(...await bookFile(p.file,m.ref,text=>{if(h53(text)!==p.h53)throw Error(p.file+' tải về không đủ');return JSON.parse(text);}));
     }
     if(list.length!==m.count)throw Error('Số mục worldbook không đúng.');
     if(D.body.dataset.generating==='true')throw Error('AI đang viết, chờ xong rồi thử lại.');
