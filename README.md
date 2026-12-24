@@ -18,7 +18,7 @@ Worldbook có bản mới thì chat mới hiện nút **Cập nhật worldbook**
 
 - `dist/*.js`: thân script.
 - `dist/book/`: worldbook chia phần, nén gzip, kèm `manifest.json`.
-- `channels.json`: phiên bản mới nhất của từng đại phiên bản.
+- `channels.json`: phiên bản mới nhất của từng đại phiên bản, kèm mã commit chứa nó.
 - `book-history.json`: mã băm các nội dung đã phát hành, dùng để nhận ra mục người chơi đã sửa.
 
-Mỗi bản phát hành là một git tag. Thẻ gốc thuộc về tác giả gốc, đây là bản dịch tiếng Việt kèm phần điều khiển chuyển màn.
+Mỗi bản phát hành được ghim theo mã commit, nên không viết lại lịch sử nhánh `main`. Thẻ gốc thuộc về tác giả gốc, đây là bản dịch tiếng Việt kèm phần điều khiển chuyển màn.
